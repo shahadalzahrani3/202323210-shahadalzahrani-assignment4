@@ -70,14 +70,19 @@ This section explains the main new code in plain language. I should be able to e
 | **Print layout** | A `@media print` block forces light colours (even in dark mode), hides interactive parts, turns animations off and avoids splitting cards across pages. A line with the site address is shown on paper only. |
 | **Project image fix** | The image box now has the same shape as the exam screenshot (`aspect-ratio: 979 / 528`) and the images use `object-fit: cover`, so they fill the box and nothing is cut off. Before, `object-fit: contain` left pink bars around them. |
 
-### In my own words
+## In my own words
 
-*Shahad: answer these four questions in your own words, in two or three sentences each. They are the questions you are most likely to be asked.*
+1. **Why does the Quick Menu use the `<dialog>` element instead of a custom pop-up?**
+   When I open it with `showModal()`, the browser does the hard parts for me. It keeps the keyboard focus inside the menu, makes the page behind it unclickable, closes it with Esc, shows it above everything, and returns the focus to where I was. A custom pop-up would need me to write all of that myself, and it is easy to get wrong for keyboard and screen-reader users. If a browser does not support `<dialog>`, the Quick Menu button is hidden and the page still works by scrolling.
 
-1. Why does the Quick Menu use the `<dialog>` element instead of a custom pop-up?
-2. What does `summarizeRepos()` return, and why is it used by three parts of the page?
-3. What happens on the page when I go offline, and what happens when I come back online?
-4. Why was it better to check the AI's work with tests, ESLint and Lighthouse than only to look at the page?
+2. **What does `summarizeRepos()` return, and why is it used by three parts of the page?**
+   It takes the list of repositories and returns one object with the number of repositories, the number of different languages, the total stars, the most recent update, and a list of the top five languages with their counts, plus an "Other" group for the rest. The language bar, the legend and the table are all built from this one object. That way they always show the same numbers, and the counting is written in only one place.
+
+3. **What happens on the page when I go offline, and what happens when I come back online?**
+   When the device goes offline, a banner appears saying that GitHub data and the contact form need an internet connection. When the connection comes back, the banner disappears. If the GitHub data had failed to load, or the page was showing a saved copy, it is fetched again automatically, so I do not have to reload the page.
+
+4. **Why was it better to check the AI's work with tests, ESLint and Lighthouse than only to look at the page?**
+   Looking at the page only checks what I happen to see, once. The tests repeat many cases every time, such as phones, light and dark mode, offline, and printing. They found problems I would have missed, for example that printing in dark mode showed dark colours halfway through a transition. ESLint finds mistakes in the code, and Lighthouse measures speed and accessibility with numbers. I also made sure the two new tests failed on the old CSS, so I know they really detect the problem.
 
 ## 6. Checking the AI's Work (Verification)
 
@@ -129,16 +134,19 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 
 ## 10. AI Usage Log
 
-| Tool | Date | Purpose | Files affected |
-|---|---|---|---|
-| Claude | Nov 28, 2026 | Start Assignment 4 from my Assignment 3 portfolio | Whole project |
-| Claude | Nov 28, 2026 | Quick Menu, GitHub overview, offline banner, print layout | `index.html`, `css/styles.css`, `js/script.js` |
-| Claude | Nov 28, 2026 | 404 page and link-preview image | `404.html`, `assets/images/social-preview.png`, `index.html` |
-| Claude | Nov 28, 2026 | Automated tests for the new features (63 tests) | Test files (not submitted) |
-| Claude | Nov 28, 2026 | Fix project images and search box alignment, with 2 new tests | `css/styles.css` |
-| Claude | Nov 28, 2026 | Run Lighthouse, ESLint and html-validate | Reports only |
-| Claude | Nov 28, 2026 | Presentation script and change list | Script and notes (not submitted) |
-| Claude | Nov 28, 2026 | Write this report | `docs/ai-usage-report.md` |
+| ID | Tool (model) | Date | Purpose | Files affected | What you changed and how you verified it |
+|---|---|---|---|---|---|
+| 1 | Claude Sonnet 5.5 | Nov 28, 2026 | Start Assignment 4 from my Assignment 3 portfolio | Whole project | Kept my Assignment 3 site as the base and made a new repository for Assignment 4. Verified: the 79 tests from Assignment 3 still pass. |
+| 2 | Claude Sonnet 5.5 | Nov 28, 2026 | Quick Menu, GitHub overview, offline banner, print layout | `index.html`, `css/styles.css`, `js/script.js` | Added the Quick Menu (Ctrl/Cmd+K, 18 commands), the "GitHub at a glance" overview with language bar and table, an offline banner that refreshes by itself, and a print layout. Verified: the new automated tests (ID 4), ESLint, and simulated phone and tablet profiles. |
+| 3 | Claude Sonnet 5.5 | Nov 28, 2026 | 404 page and link-preview image | `404.html`, `assets/images/social-preview.png`, `index.html` | Added a 404 page and link-preview tags with a preview image. Verified: Lighthouse scored 100 in all four categories, and html-validate was run. |
+| 4 | Claude Sonnet 5.5 | Nov 28, 2026 | Automated tests for the new features (63 tests) | Test files (not submitted) | Had 63 tests written for the new features. I kept them out of the submitted repository. Verified: with the 79 older tests, 144 passed. |
+| 5 | Claude Sonnet 5.5 | Nov 28, 2026 | Fix project images and search box alignment, with 2 new tests | `css/styles.css` | Project images now fill their frames at a fixed shape, and the GitHub search box matches the height and spacing of the two drop-downs. Verified: the 2 new tests failed on the old CSS and passed on the new CSS; I also compared screenshots. |
+| 6 | Claude Sonnet 5.5 | Nov 28, 2026 | Run Lighthouse, ESLint and html-validate | Reports only | Fixed the problems the checks and tests found (see section 7). Verified: Lighthouse 100 in all four categories on 3 runs, 144 KiB page weight, ESLint no findings, html-validate 1 report that I kept on purpose (see section 6). |
+| 7 | Claude Sonnet 5.5 | Nov 28, 2026 | Presentation script and change list | Script and notes (not submitted) | Statements in the script were checked against the real files and tool results, and wrong ones were corrected (for example "one-page résumé" became "a clean print layout"). I did not submit the script; I recorded my own video. |
+| 8 | Claude Sonnet 5.5 | Nov 28, 2026 | Write this report | `docs/ai-usage-report.md` | The conclusion and declaration use only facts I gave (for example that I recorded the video myself and that ChatGPT helped with the script and recording). Verified: figures in the report were checked against the real test and tool results. I sign the declaration myself. |
+| 9 | ChatGPT | Nov 28, 2026 | First set of slides and speaker notes from the brief | None; `slides.pdf` and `speaker-notes.md` are not in the repository | I told ChatGPT that slides are not required and that the presentation should be a video of my website. The slides and notes were not submitted. |
+| 10 | ChatGPT | Nov 28, 2026 | Combine and simplify the presentation script | Script (not submitted) | I pasted in Claude's script and asked ChatGPT to combine it with its own and make it simpler. The script was not submitted. No code was involved, so there was nothing to test. |
+| 11 | ChatGPT | Nov 28, 2026 | How to record the screen and switch the network off in Microsoft Edge | `presentation/demo-video.mp4` (recorded by me) | I recorded the video myself with those steps, then compressed it with HandBrake to about 17 MB. Verified: the video is in the repository. |
 
 ## 11. Conclusion
 
@@ -147,10 +155,9 @@ In this final assignment I extended my Assignment 3 portfolio into a complete, t
 The work was checked with 144 automated tests, Lighthouse (100 in all four categories), ESLint and html-validate. Its main limits are that it was tested only in Chrome, the GitHub overview was checked with mock data, and the contact form is still in demo mode. The next steps for the project are to test in Safari and Firefox, check my real repositories on the published site, and connect a real form service.
 
 ## 12. AI Declaration
-
-I declare that I used Claude as an AI assistant during Assignment 4. Claude wrote the new features, the tests and the documentation drafts described in this report. The earlier parts of my portfolio contain features that I wrote myself and features that I built with AI tools. I decided what to include and what to remove, and I pushed the repository to GitHub myself. Every commit in the repository carries a `Co-Authored-By: Claude` line to show where AI helped.
+I declare that I used Claude and ChatGPT as AI assistants during Assignment 4. I developed the new features with the assistance of Claude, which helped me with implementation, debugging, testing, and preparing documentation. I used ChatGPT to suggest innovative features, review my previous portfolio, propose code and design improvements, explain GitHub statistics, guide me through deployment, and prepare my presentation script and video demonstration. I reviewed the AI-generated suggestions and code and decided which changes to include in my portfolio. I also managed the repository and pushed the final version to GitHub myself. All AI assistance is documented in the AI usage report, and Claude's contributions are also acknowledged through the Co-Authored-By: Claude lines in the commit history.
 
 **Name:** Shahad Alzahrani  
 **Student ID:** 202323210  
 **Date:** November 28, 2026  
-**Signature:**  
+**Signature:**  shahad alzahrani
