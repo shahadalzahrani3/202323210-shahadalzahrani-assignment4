@@ -12,8 +12,7 @@
 | Tool | Used for |
 |---|---|
 | **Claude Sonnet 5.5** (Anthropic) | Planning and writing the new features, writing and running the automated tests, checking the site with Lighthouse, ESLint and html-validate, fixing the problems those checks found, and drafting the documentation and the presentation script |
-| *Other AI tools* | *Shahad: if you used ChatGPT or another AI tool for Assignment 4, describe it here (what you asked, what you learned). If you did not, delete this row and this line.* |
-
+| Other AI tools | **ChatGPT (OpenAI).** I used it only for the presentation, not for the website code. I gave it the Assignment 4 brief and it made a first set of slides and speaker notes. I did not use them because slides are not required, and I told it the presentation should be a video of my website. I asked it how to record the video while scrolling and to write a presentation script. I pasted in the script from Claude and asked it to combine the two and make the result simpler. I also asked it to explain what GitHub stars mean at the point where they appear in the demo. For the offline part, I asked how to switch the network off in Microsoft Edge. What I learned: the demo works best as a screen recording of the site with a short spoken script that follows the brief's timing. The offline banner can be shown by setting the Network tab in Edge's developer tools to Offline. I recorded the video myself. |
 No AI runs inside the website. The site makes no calls to any AI service, so it has no API keys and sends no visitor data to an AI.
 
 ## 2. Purpose of Using AI
@@ -40,24 +39,9 @@ I gave Claude the assignment brief and asked it to follow it carefully, and to k
 | **Verification** | Ran ESLint, html-validate and Lighthouse and reported the results | See section 6 |
 | **Documentation** | Drafted this report, the README, the technical documentation and a presentation script | Reviewed against the final code |
 
-### Decisions I made while working with the AI
 
-- I decided the slides were not required and asked Claude to focus on the website and a presentation script only.
-- I asked for the test files, the generated demo video and the script to be removed from the submitted repository. I will record my own demo video.
-- I asked for the commit author to be my name. Each commit message still ends with a `Co-Authored-By: Claude` line, so the AI contribution stays visible in the history.
-- I asked for a list of exactly what changed on the site so that I can document it.
 
-## 4. Prompts Used with Claude
-
-The main prompts I gave Claude in Assignment 4 were (shortened, with spelling corrected):
-
-- "Do the assignment carefully and perfectly", followed by the full Assignment 4 brief.
-- "The slides are not required. I just want to improve the web only and a script for my presentation."
-- "Is the test file required?" and a request to remove the files I should not submit.
-- "The commits should show my name."
-- "I just want to know exactly what the new changes in the web are so I can document."
-
-## 5. Understanding: How the New Parts Work
+## 4. Understanding: How the New Parts Work
 
 This section explains the main new code in plain language. I should be able to explain each of these in my presentation.
 
@@ -84,7 +68,7 @@ This section explains the main new code in plain language. I should be able to e
 4. **Why was it better to check the AI's work with tests, ESLint and Lighthouse than only to look at the page?**
    Looking at the page only checks what I happen to see, once. The tests repeat many cases every time, such as phones, light and dark mode, offline, and printing. They found problems I would have missed, for example that printing in dark mode showed dark colours halfway through a transition. ESLint finds mistakes in the code, and Lighthouse measures speed and accessibility with numbers. I also made sure the two new tests failed on the old CSS, so I know they really detect the problem.
 
-## 6. Checking the AI's Work (Verification)
+## 5. Checking the AI's Work (Verification)
 
 I did not accept the code only because it looked right. These checks were run on the final version:
 
@@ -102,7 +86,7 @@ I did not accept the code only because it looked right. These checks were run on
 
 The automated tests were run during development. They are not part of the submitted repository, so the results above are the reported results.
 
-## 7. Problems Found and Fixed
+## 6. Problems Found and Fixed
 
 These problems were found by the tests or by looking at screenshots, and fixed during the work.
 
@@ -116,7 +100,7 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 | GitHub search box was 8 px lower and 2 px shorter than the dropdowns beside it | Screenshot review and measuring the elements | Same label gap and same height for all three controls |
 | A line in my first presentation script called the print layout a one-page résumé | Compared with the test result (up to 2 pages) | Reworded to "a clean print layout" |
 
-## 8. Innovation: Creative Uses of AI
+## 7. Innovation: Creative Uses of AI
 
 - **A checked colour palette.** Instead of choosing chart colours by eye, the colours were run through a validation script that simulates colour-blind vision and checks contrast. The script's warning about low contrast in light mode is the reason the chart has a legend and a table.
 - **Tests that prove themselves.** New tests were checked against the old, broken code to make sure they fail when the problem is present.
@@ -124,7 +108,7 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 - **Looking at the page, not just the code.** A script took screenshots of the site on desktop, phone and in dark mode with sample data, so layout problems such as the pink bars could be seen and fixed.
 - **A keyboard-first feature for a portfolio.** The Quick Menu gives a power-user shortcut, and it works by touch, with a screen reader and without breaking older browsers.
 
-## 9. Limitations
+## 8. Limitations
 
 - The GitHub overview was verified with mock data. The environment used for development could not reach GitHub, so my real repositories need to be checked once on the published site.
 - Testing was done in Chrome (including simulated phone and tablet sizes). Safari and Firefox have not been tested.
@@ -132,7 +116,7 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 - The contact form is in demo mode: it validates everything but sends no email until a form service address is set in `js/script.js`.
 - Project dates and levels are typed by hand in the HTML.
 
-## 10. AI Usage Log
+## 9. AI Usage Log
 
 | ID | Tool (model) | Date | Purpose | Files affected | What you changed and how you verified it |
 |---|---|---|---|---|---|
@@ -148,13 +132,13 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 | 10 | ChatGPT | Nov 28, 2026 | Combine and simplify the presentation script | Script (not submitted) | I pasted in Claude's script and asked ChatGPT to combine it with its own and make it simpler. The script was not submitted. No code was involved, so there was nothing to test. |
 | 11 | ChatGPT | Nov 28, 2026 | How to record the screen and switch the network off in Microsoft Edge | `presentation/demo-video.mp4` (recorded by me) | I recorded the video myself with those steps, then compressed it with HandBrake to about 17 MB. Verified: the video is in the repository. |
 
-## 11. Conclusion
+## 10. Conclusion
 
 In this final assignment I extended my Assignment 3 portfolio into a complete, tested personal web application. Claude wrote the new features (the Quick Menu, the GitHub overview, the offline banner, the print layout and the 404 page), the automated tests and the first drafts of the documentation. I decided the scope: I kept the work to the website and my presentation script, left out the slides, removed the files I did not want to submit, and set my name as the author of the commits. I also pushed the project to GitHub myself.
 
 The work was checked with 144 automated tests, Lighthouse (100 in all four categories), ESLint and html-validate. Its main limits are that it was tested only in Chrome, the GitHub overview was checked with mock data, and the contact form is still in demo mode. The next steps for the project are to test in Safari and Firefox, check my real repositories on the published site, and connect a real form service.
 
-## 12. AI Declaration
+## 11. AI Declaration
 I declare that I used Claude and ChatGPT as AI assistants during Assignment 4. I developed the new features with the assistance of Claude, which helped me with implementation, debugging, testing, and preparing documentation. I used ChatGPT to suggest innovative features, review my previous portfolio, propose code and design improvements, explain GitHub statistics, guide me through deployment, and prepare my presentation script and video demonstration. I reviewed the AI-generated suggestions and code and decided which changes to include in my portfolio. I also managed the repository and pushed the final version to GitHub myself. All AI assistance is documented in the AI usage report, and Claude's contributions are also acknowledged through the Co-Authored-By: Claude lines in the commit history.
 
 **Name:** Shahad Alzahrani  
