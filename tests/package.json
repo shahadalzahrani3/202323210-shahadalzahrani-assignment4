@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-browser-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated browser tests for the Assignment 3 portfolio (headless Chrome).",
+  "scripts": {
+    "test": "node run-all.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.18.1"
+  }
+}

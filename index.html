@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Shahad Alzahrani | Portfolio</title>
+  <meta name="description" content="Portfolio of Shahad Alzahrani, a Computer Science student focused on data analytics and web development.">
+  <meta name="theme-color" content="#800020">
+
+  <!-- Inline SVG favicon: avoids an extra request and a 404 for favicon.ico -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23800020'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+
+  <!-- Apply the saved (or system) theme before the first paint to avoid a flash of the wrong theme -->
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem("portfolioState") || "{}");
+      var dark = saved.theme
+        ? saved.theme === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) document.documentElement.classList.add("dark-mode");
+      // A saved name changes the header layout (name form -> "Not you?" link),
+      // so set this class now, before the first paint, to avoid a layout jump
+      if (saved.visitorName) document.documentElement.classList.add("has-name");
+    } catch (error) { /* storage unavailable: keep the defaults */ }
+  </script>
+
+  <!-- Open the connection to the GitHub API early (used by the repositories section) -->
+  <link rel="preconnect" href="https://api.github.com">
+
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- defer: the script downloads in parallel and runs after the HTML is parsed -->
+  <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+
+    <h1>Shahad Alzahrani</h1>
+
+    <p class="tagline">
+      Computer Science Student | Data Analytics &amp; Web Development
+    </p>
+
+    <!-- Navigation -->
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#github">GitHub</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <!-- Greeting Message (personalised once the visitor saves a name) -->
+    <p id="greeting" aria-live="polite">Welcome to my portfolio.</p>
+
+    <!-- Visitor name + theme (state saved in localStorage) -->
+    <div class="visitor-bar">
+
+      <form id="visitorForm" class="visitor-form" novalidate>
+        <label for="visitorName" class="visually-hidden">Your name</label>
+        <input
+          type="text"
+          id="visitorName"
+          name="visitorName"
+          placeholder="Enter your name"
+          maxlength="30"
+          autocomplete="given-name"
+        >
+        <button type="submit">Save Name</button>
+      </form>
+
+      <button id="clearVisitor" class="link-btn" type="button">
+        Not you? Change name
+      </button>
+
+      <button id="themeButton" type="button">
+        Dark Mode
+      </button>
+
+    </div>
+
+    <p id="visitorMessage" class="visitor-message" role="status" aria-live="polite"></p>
+
+    <!-- Visit counter and time-on-site timer -->
+    <p class="session-info">
+      <span id="visitCount"></span>
+      <span id="visitDivider" aria-hidden="true">&bull;</span>
+      Time on site:
+      <span id="sessionTimer" role="timer" aria-live="off">00:00</span>
+    </p>
+
+  </header>
+
+
+  <main>
+
+    <!-- About Me -->
+    <section id="about">
+
+      <h2>About Me</h2>
+
+      <p>
+        Hello! I am a Computer Science student interested in data analytics,
+        programming, and web development. I enjoy learning new technologies
+        and building useful applications.
+      </p>
+
+      <p>
+        <strong>Skills:</strong>
+        Python, Java, SQL, HTML, CSS, JavaScript
+      </p>
+
+    </section>
+
+
+    <!-- Projects -->
+    <section id="projects">
+
+      <h2>Projects</h2>
+
+      <p>
+        Filter my projects by category and level, then sort them.
+        Your choices are remembered on this device.
+      </p>
+
+      <!-- Filter and sort controls: every choice is stored in the app state -->
+      <div class="controls">
+
+        <div class="control-group">
+          <span class="control-label" id="categoryLabel">Category</span>
+          <div class="filter-buttons" role="group" aria-labelledby="categoryLabel">
+            <button type="button" class="filter-btn active"
+                    data-group="category" data-value="all" aria-pressed="true">
+              All Projects
+            </button>
+            <button type="button" class="filter-btn"
+                    data-group="category" data-value="web" aria-pressed="false">
+              Web Development
+            </button>
+            <button type="button" class="filter-btn"
+                    data-group="category" data-value="database" aria-pressed="false">
+              Database
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="levelLabel">Level</span>
+          <div class="filter-buttons" role="group" aria-labelledby="levelLabel">
+            <button type="button" class="filter-btn active"
+                    data-group="level" data-value="all" aria-pressed="true">
+              All Levels
+            </button>
+            <button type="button" class="filter-btn"
+                    data-group="level" data-value="beginner" aria-pressed="false">
+              Beginner
+            </button>
+            <button type="button" class="filter-btn"
+                    data-group="level" data-value="advanced" aria-pressed="false">
+              Advanced
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="projectSort">Sort by</label>
+          <div class="sort-row">
+            <select id="projectSort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="az">Title A &ndash; Z</option>
+              <option value="za">Title Z &ndash; A</option>
+            </select>
+            <button type="button" id="resetFilters" class="secondary-btn">
+              Reset
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Messages that change with the visitor's choices -->
+      <div class="project-status" role="status" aria-live="polite">
+        <p id="levelMessage" class="level-message">Showing projects of every level. Choose Beginner or Advanced to match your experience.</p>
+        <p id="projectCount" class="project-count">Showing 2 of 2 projects</p>
+      </div>
+
+      <!--
+        Each card carries its own data for the filter/sort logic:
+        data-category, data-level, data-date (YYYY-MM-DD) and data-title.
+        Edit data-level, data-date and the visible <time> text so they
+        match the real level and date of each project.
+      -->
+      <div class="projects-container" id="projectsContainer">
+
+        <!-- Project 1 -->
+        <article class="project-card" data-category="web" data-level="beginner"
+                 data-date="2025-05-15" data-title="Event Management System">
+
+          <div class="project-image-box">
+
+            <img
+              src="assets/images/event-project.webp"
+              alt="Event Management System project shown on a phone at the KFUPM Computing Projects Expo"
+              class="project-image event-image"
+              width="462"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+            >
+
+          </div>
+
+          <h3>Event Management System</h3>
+
+          <p class="project-meta">
+            <span class="badge">Web Development</span>
+            <span class="badge badge-level">Beginner</span>
+            <time datetime="2025-05-15">May 2025</time>
+          </p>
+
+          <p>
+            A system designed to help users organize and manage events
+            using a simple and user-friendly interface.
+          </p>
+
+        </article>
+
+
+        <!-- Project 2 -->
+        <article class="project-card" data-category="database" data-level="advanced"
+                 data-date="2025-10-01" data-title="Exam Scheduler Database">
+
+          <div class="project-image-box">
+
+            <img
+              src="assets/images/exam-project.webp"
+              alt="Exam Scheduler Database project showing an exam timetable dashboard"
+              class="project-image"
+              width="979"
+              height="528"
+              loading="lazy"
+              decoding="async"
+            >
+
+          </div>
+
+          <h3>Exam Scheduler Database</h3>
+
+          <p class="project-meta">
+            <span class="badge">Database</span>
+            <span class="badge badge-level">Advanced</span>
+            <time datetime="2025-10-01">Oct 2025</time>
+          </p>
+
+          <p>
+            A database project designed to organize and schedule final
+            exams using structured data and SQL.
+          </p>
+
+        </article>
+
+      </div>
+
+      <!-- Shown when no project matches the chosen filters -->
+      <div id="noProjectsMessage" class="empty-box" role="status" hidden>
+        <p>No projects match these filters.</p>
+        <button type="button" id="noProjectsReset">Show all projects</button>
+      </div>
+
+    </section>
+
+
+    <!-- GitHub Repositories: live data from the GitHub REST API -->
+    <section id="github" aria-labelledby="githubHeading">
+
+      <h2 id="githubHeading">GitHub Repositories</h2>
+
+      <p>
+        Live data from my GitHub account
+        (<a href="https://github.com/shahadalzahrani3" target="_blank"
+            rel="noopener noreferrer">@shahadalzahrani3</a>),
+        loaded with the GitHub REST API.
+      </p>
+
+      <!-- Search, filter and sort (disabled until the data has loaded;
+           kept in place so the page does not jump when the data arrives) -->
+      <div class="controls" id="repoControls">
+
+        <div class="control-group">
+          <label class="control-label" for="repoSearch">Search</label>
+          <input type="search" id="repoSearch" class="control-input"
+                 placeholder="Name or description" autocomplete="off" disabled>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="repoLanguage">Language</label>
+          <select id="repoLanguage" disabled>
+            <option value="all">All languages</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="repoSort">Sort by</label>
+          <select id="repoSort" disabled>
+            <option value="updated">Recently updated</option>
+            <option value="stars">Most stars</option>
+            <option value="name">Name A &ndash; Z</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Loading, result count and notices -->
+      <div class="project-status" role="status" aria-live="polite">
+        <p id="repoStatus" class="project-count"></p>
+      </div>
+
+      <p id="repoNotice" class="notice" hidden></p>
+
+      <div id="repoList" class="repo-grid" aria-busy="true">
+        <noscript>
+          <p>
+            JavaScript is needed to load my repositories here. You can
+            visit <a href="https://github.com/shahadalzahrani3">my GitHub
+            profile</a> directly instead.
+          </p>
+        </noscript>
+      </div>
+
+      <!-- Friendly message when the API request fails -->
+      <div id="repoError" class="error-box" role="alert" hidden>
+        <p id="repoErrorText"></p>
+        <p>
+          You can also
+          <a href="https://github.com/shahadalzahrani3" target="_blank"
+             rel="noopener noreferrer">visit my GitHub profile</a> directly.
+        </p>
+        <button type="button" id="repoRetry">Try again</button>
+      </div>
+
+      <!-- Shown when the search/filter matches nothing -->
+      <div id="repoEmpty" class="empty-box" role="status" hidden>
+        <p>No repositories match your search.</p>
+        <button type="button" id="repoClear">Clear search and filters</button>
+      </div>
+
+    </section>
+
+
+    <!-- Achievements -->
+    <section id="achievements">
+
+      <h2>Achievements</h2>
+
+      <div class="achievements-container">
+
+        <div class="achievement-card">
+
+          <h3>Saudi Aramco Scholarship</h3>
+
+          <p>
+            Selected for the Saudi Aramco CDPNE scholarship program
+            in the Computer Science track.
+          </p>
+
+        </div>
+
+
+        <div class="achievement-card">
+
+          <h3>IELTS Achievement</h3>
+
+          <p>
+            Achieved an overall IELTS score of 7.0.
+          </p>
+
+        </div>
+
+
+        <div class="achievement-card">
+
+          <h3>Research Poster</h3>
+
+          <p>
+            Created a research poster about how e-commerce companies
+            prevent fraud and improve online security.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Contact -->
+    <section id="contact">
+
+      <h2>Contact Me</h2>
+
+      <form id="contactForm" novalidate>
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Enter your name"
+            autocomplete="name"
+            maxlength="50"
+            required
+            aria-describedby="nameError"
+          >
+          <p class="field-error" id="nameError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-describedby="emailError"
+          >
+          <p class="field-error" id="emailError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea
+            id="message"
+            name="message"
+            placeholder="Enter your message (at least 10 characters)"
+            maxlength="500"
+            required
+            aria-describedby="messageCounter messageError"
+          ></textarea>
+          <p class="field-hint">
+            <span>Your draft is saved only in this browser until you send it.</span>
+            <span id="messageCounter">0 / 500</span>
+          </p>
+          <p class="field-error" id="messageError" aria-live="polite"></p>
+        </div>
+
+        <!-- Spam trap: hidden from people, but simple bots tend to fill it in -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" id="submitButton">
+          Send Message
+        </button>
+
+        <!-- Success and error feedback -->
+        <p id="formMessage" role="status" aria-live="polite"></p>
+
+      </form>
+
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+  <footer>
+
+    <p>
+      &copy; 2026 Shahad Alzahrani. All rights reserved.
+    </p>
+
+  </footer>
+
+
+</body>
+
+</html>
