@@ -142,15 +142,15 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 
 ## 11. Conclusion
 
-*Shahad: write 3 to 5 sentences in your own words. Say what you learned in this assignment, which part of the AI's work you checked or changed yourself, and what you would do differently next time.*
+In this final assignment I extended my Assignment 3 portfolio into a complete, tested personal web application. Claude wrote the new features (the Quick Menu, the GitHub overview, the offline banner, the print layout and the 404 page), the automated tests and the first drafts of the documentation. I decided the scope: I kept the work to the website and my presentation script, left out the slides, removed the files I did not want to submit, and set my name as the author of the commits. I also pushed the project to GitHub myself.
+
+The work was checked with 144 automated tests, Lighthouse (100 in all four categories), ESLint and html-validate. Its main limits are that it was tested only in Chrome, the GitHub overview was checked with mock data, and the contact form is still in demo mode. The next steps for the project are to test in Safari and Firefox, check my real repositories on the published site, and connect a real form service.
 
 ## 12. AI Declaration
 
-*Shahad: read this draft. Keep only the sentences that are true for you, then add the date and your signature.*
-
-I declare that I used Claude as an AI assistant during Assignment 4 to help write code, tests and documentation for my portfolio. I reviewed the AI-generated work and I take responsibility for my final submission. Every commit in the repository carries a `Co-Authored-By: Claude` line to show where AI helped.
+I declare that I used Claude as an AI assistant during Assignment 4. Claude wrote the new features, the tests and the documentation drafts described in this report. The earlier parts of my portfolio contain features that I wrote myself and features that I built with AI tools. I decided what to include and what to remove, and I pushed the repository to GitHub myself. Every commit in the repository carries a `Co-Authored-By: Claude` line to show where AI helped.
 
 **Name:** Shahad Alzahrani  
 **Student ID:** 202323210  
-**Date:**  
+**Date:** November 28, 2026  
 **Signature:**  
