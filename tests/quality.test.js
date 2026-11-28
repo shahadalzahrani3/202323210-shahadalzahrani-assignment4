@@ -27,6 +27,34 @@ const { startServer, launch, makeRunner, assert, sleep, repo, openSite, ROOT, sh
     await ctx.close();
   });
 
+  await test("project images fill their frames at every width, and the exam screenshot is not cropped", async () => {
+    for (const width of [1280, 768, 390]) {
+      const { ctx, page } = await openSite(browser, url, { width, height: 900 });
+      await page.evaluate(() => Promise.all([...document.querySelectorAll(".project-image")].map((img) => { img.loading = "eager"; return img.decode(); })));
+      const m = await page.evaluate(() => [...document.querySelectorAll(".project-image")].map((img) => {
+        const box = img.closest(".project-image-box").getBoundingClientRect();
+        const r = img.getBoundingClientRect();
+        return { name: img.src.split("/").pop(), fit: getComputedStyle(img).objectFit, filled: Math.abs(r.width - box.width) < 1 && Math.abs(r.height - box.height) < 1, ratio: box.width / box.height, natural: img.naturalWidth / img.naturalHeight };
+      }));
+      assert(m.length === 2, "two project images at " + width + "px");
+      m.forEach((i) => assert(i.fit === "cover" && i.filled, i.name + " should fill its frame at " + width + "px: " + JSON.stringify(i)));
+      const exam = m.find((i) => i.name.startsWith("exam"));
+      assert(Math.abs(exam.ratio - exam.natural) < 0.02, "frame has the exam screenshot's shape, so nothing is cut off: " + exam.ratio + " vs " + exam.natural);
+      await ctx.close();
+    }
+  });
+
+  await test("GitHub search box lines up with the two drop-downs beside it", async () => {
+    const { ctx, page } = await openSite(browser, url, { width: 1280, height: 900 });
+    const m = await page.evaluate(() => ["#repoSearch", "#repoLanguage", "#repoSort"].map((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return { s, top: Math.round(r.top), height: Math.round(r.height) };
+    }));
+    assert(m.every((x) => x.top === m[0].top), "same top edge: " + JSON.stringify(m));
+    assert(m.every((x) => Math.abs(x.height - m[0].height) <= 1), "same height: " + JSON.stringify(m));
+    await ctx.close();
+  });
+
   await test("every in-page link points to an element that exists", async () => {
     const { ctx, page } = await openSite(browser, url);
     const broken = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
