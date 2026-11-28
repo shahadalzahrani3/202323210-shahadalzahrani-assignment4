@@ -138,7 +138,7 @@ These problems were found by the tests or by looking at screenshots, and fixed d
 | Claude | Nov 28, 2026 | Fix project images and search box alignment, with 2 new tests | `css/styles.css` |
 | Claude | Nov 28, 2026 | Run Lighthouse, ESLint and html-validate | Reports only |
 | Claude | Nov 28, 2026 | Presentation script and change list | Script and notes (not submitted) |
-| Claude | Nov 28, 2026 | Update this report and the other documentation | `docs/`, `README.md` |
+| Claude | Nov 28, 2026 | Write this report | `docs/ai-usage-report.md` |
 
 ## 11. Conclusion
 
