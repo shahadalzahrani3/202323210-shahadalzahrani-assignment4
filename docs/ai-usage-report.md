@@ -1,203 +1,156 @@
-# AI Usage Report — Assignment 3
+# AI Usage Report: Assignment 4
 
 ## Student Information
 
 **Name:** Shahad Alzahrani  
 **Student ID:** 202323210  
-**Course:** SWE363 — Web Engineering
+**Course:** SWE363, Web Engineering  
+**Project:** Personal Web Application (final version of my portfolio)
 
 ## 1. AI Tools Used
 
-I used two AI tools during Assignment 3:
+| Tool | Used for |
+|---|---|
+| **Claude Sonnet 5.5** (Anthropic) | Planning and writing the new features, writing and running the automated tests, checking the site with Lighthouse, ESLint and html-validate, fixing the problems those checks found, and drafting the documentation and the presentation script |
+| *Other AI tools* | *Shahad: if you used ChatGPT or another AI tool for Assignment 4, describe it here (what you asked, what you learned). If you did not, delete this row and this line.* |
 
-- **Claude (Anthropic):** Used to extend my Assignment 2 portfolio, implement advanced features, improve code organization, run tests, and prepare documentation.
-- **ChatGPT (OpenAI):** Used to understand the requirements, ask programming questions, debug errors, improve features, and understand the JavaScript code.
+No AI runs inside the website. The site makes no calls to any AI service, so it has no API keys and sends no visitor data to an AI.
 
 ## 2. Purpose of Using AI
 
-The purpose of using AI was to improve my existing Assignment 2 portfolio and implement the advanced functionality required for Assignment 3.
+Assignment 4 asks for a complete, polished and deployed personal web application that builds on Assignments 1 to 3. I used AI to:
 
-The main requirements were API integration, complex logic, state management, performance optimization, and debugging.
+- take my Assignment 3 portfolio and add an innovative feature set without changing its design;
+- check the quality of the result with automated tools instead of only by eye;
+- document the work and prepare my presentation.
+
+I gave Claude the assignment brief and asked it to follow it carefully, and to keep the work simple and clear without over-designing, as the brief says.
 
 ## 3. How AI Was Used
 
-| Requirement | AI Contribution |
+| Area | What Claude did | How the result was checked |
+|---|---|---|
+| **Starting point** | Copied my Assignment 3 project into the new repository and kept its structure | Existing 79 Assignment 3 tests still pass |
+| **Quick Menu** (innovation) | Built a command palette opened with Ctrl+K (Cmd+K on Mac) or a button, with 18 commands in four groups, search, arrow keys, Enter and Escape | 21 tests: keyboard use, search, every command, focus handling, touch use |
+| **GitHub overview** (innovation) | Added totals (repositories, languages, stars, last updated), a language bar built from the same API data, a legend and a table version | 16 tests: counts, top-five rule, "Other" group, ordering, placeholders, table |
+| **Offline handling** | Added a banner when the device is offline and an automatic refresh of GitHub data when the connection returns | 7 tests: banner appears and disappears, banner when the page opens offline, readable in both themes, a real browser offline switch, refresh of failed or saved data when back online, no extra request when nothing failed |
+| **Print layout** | Added a print stylesheet and a "Print or save as PDF" button | Test that the PDF has at most 2 A4 pages and hides interactive parts |
+| **Quality and sharing** | Added a skip link, page metadata for link previews, a preview image and a custom 404 page | 3 tests for the 404 page (own title, readable in both themes, fits a 320 px phone, link home works) and 18 tests for keyboard use, print, metadata, markup rules and device profiles |
+| **Visual fixes** | Fixed project images that sat in pink bars and a search box that did not line up with its dropdowns | 2 new tests, shown to fail on the old CSS and pass on the new CSS |
+| **Verification** | Ran ESLint, html-validate and Lighthouse and reported the results | See section 6 |
+| **Documentation** | Drafted this report, the README, the technical documentation and a presentation script | Reviewed against the final code |
+
+### Decisions I made while working with the AI
+
+- I decided the slides were not required and asked Claude to focus on the website and a presentation script only.
+- I asked for the test files, the generated demo video and the script to be removed from the submitted repository. I will record my own demo video.
+- I asked for the commit author to be my name. Each commit message still ends with a `Co-Authored-By: Claude` line, so the AI contribution stays visible in the history.
+- I asked for a list of exactly what changed on the site so that I can document it.
+
+## 4. Prompts Used with Claude
+
+The main prompts I gave Claude in Assignment 4 were (shortened, with spelling corrected):
+
+- "Do the assignment carefully and perfectly", followed by the full Assignment 4 brief.
+- "The slides are not required. I just want to improve the web only and a script for my presentation."
+- "Is the test file required?" and a request to remove the files I should not submit.
+- "The commits should show my name."
+- "I just want to know exactly what the new changes in the web are so I can document."
+
+## 5. Understanding: How the New Parts Work
+
+This section explains the main new code in plain language. I should be able to explain each of these in my presentation.
+
+| Feature | How it works |
 |---|---|
-| **API Integration** | Claude helped implement the GitHub REST API, loading states, error messages, retry functionality, saved project data, and API timeout handling. ChatGPT explained `fetch()`, `async/await`, and how to display repositories. |
-| **Complex Logic** | AI helped implement and explain project searching, filtering, sorting by date, limiting displayed projects, dynamic project counts, and handling empty search results. |
-| **State Management** | Claude helped implement saved application state, visitor name, timer, and visit counter. ChatGPT explained saving dark/light mode using `localStorage`. |
-| **Contact Form** | Claude helped implement advanced validation, draft saving, spam protection, and submission cooldown. ChatGPT helped me understand and fix empty-field validation using `.trim()` and `||`. |
-| **Performance** | Claude helped optimize images, improve CSS and JavaScript, and test performance using Lighthouse. ChatGPT explained debouncing, reusable functions, responsive layouts, and removing unused code. |
-| **Error Handling** | AI helped with fallback projects, Retry buttons, HTTP errors, missing API data, and `AbortController` to prevent outdated API requests from replacing newer results. |
-| **Testing** | Claude created automated browser tests and performed performance checks. ChatGPT explained how to run Lighthouse and test the website manually. |
-| **Documentation** | AI helped prepare the README, technical documentation, and AI Usage Report. |
+| **Quick Menu** | A native `<dialog>` element holds a search box and a list. Opening it with `showModal()` makes the browser keep keyboard focus inside and close it with Escape. Each command is an entry in one `COMMANDS` array with a label, hidden search words and a function to run. The functions are ones that already existed (change filters, sort, reload GitHub data), so the menu is only another way to reach the same features. Typing filters the array. The input uses the standard accessible "combobox + listbox" markup so screen readers understand it. |
+| **GitHub overview** | `summarizeRepos()` goes through the repository list once. It counts repositories per language, adds up stars and finds the latest update. It sorts languages by count (ties by name, so the order never flickers), keeps the top 5 and puts the rest, and repositories with no language, in "Other". The bar, the legend and the table are drawn from that one result. No extra request to GitHub is made. |
+| **Language colours** | The five bar colours (and the grey for "Other") were checked with a palette validation script that simulates colour-blind vision. In dark mode every check passes. In light mode the colours are distinct enough for colour-blind readers, but four of the five have less than 3:1 contrast against the white background, so the script requires visible labels or a table. The legend with counts and percentages and the "View as a table" option provide that, so colour is never the only way to read the chart. |
+| **Offline banner** | The browser fires `offline` and `online` events. On `offline` the page shows the banner. On `online` it hides it and, if the GitHub data had failed or only a saved copy was showing, reloads the data. |
+| **Print layout** | A `@media print` block forces light colours (even in dark mode), hides interactive parts, turns animations off and avoids splitting cards across pages. A line with the site address is shown on paper only. |
+| **Project image fix** | The image box now has the same shape as the exam screenshot (`aspect-ratio: 979 / 528`) and the images use `object-fit: cover`, so they fill the box and nothing is cut off. Before, `object-fit: contain` left pink bars around them. |
 
-## 4. Example Prompts Used
+### In my own words
 
-### Claude Prompts
+*Shahad: answer these four questions in your own words, in two or three sentences each. They are the questions you are most likely to be asked.*
 
-- Continue my Assignment 2 portfolio into Assignment 3.
-- Implement the requirements for API integration, complex logic, state management, and performance.
-- Follow the required repository structure.
-- Improve the existing portfolio while keeping its design.
-- Test the website and fix problems.
-- Prepare the README, technical documentation, and AI usage report.
+1. Why does the Quick Menu use the `<dialog>` element instead of a custom pop-up?
+2. What does `summarizeRepos()` return, and why is it used by three parts of the page?
+3. What happens on the page when I go offline, and what happens when I come back online?
+4. Why was it better to check the AI's work with tests, ESLint and Lighthouse than only to look at the page?
 
-### ChatGPT Prompts
+## 6. Checking the AI's Work (Verification)
 
-**API Integration**
-- "What external API would be most suitable for my student portfolio?"
-- "How can I show my GitHub projects using an API?"
-- "Explain step by step how to fetch and display my GitHub repositories."
-- "Doesn't catch always detect API errors?"
-- "Show a retry button if fetch fails."
-- "Can I show my old projects if the API stops working?"
-- "Can I prevent old API results from replacing new?"
+I did not accept the code only because it looked right. These checks were run on the final version:
 
-**Complex Logic**
-- "How can I implement project filtering?"
-- "I want the search work together with filtering."
-- "How do I keep the project count changing automatically after filtering?"
-- "How can I let visitors choose how many projects to display?"
-- "I want to make search ignore upper and lowercase."
-- "If no projects match the selected filter"
-- "If the user changes the filter before fetch finishes"
+| Check | Result |
+|---|---|
+| Automated browser tests (headless Chrome, GitHub replaced by mock data) | **144 passed** (79 from Assignment 3, 65 new) |
+| Lighthouse, mobile preset, local server, 3 runs | **100** in Performance, Accessibility, Best Practices and SEO. First Contentful Paint 0.9 s, Total Blocking Time 0 ms, layout shift 0 to 0.004 |
+| Page weight | 144 KiB (115 KiB in Assignment 3) |
+| ESLint | No findings |
+| html-validate | 1 report: the Quick Menu search field is flagged as "prefer a native select". I kept it because a text field with `role="combobox"` and a listbox is the standard pattern for a searchable list |
+| Device profiles (simulated in Chrome) | iPhone SE, iPhone 13 (portrait and landscape), Galaxy S9+, iPad Mini and Galaxy Tab S4: layout, tap targets and Quick Menu by touch. Also widths from 320 px to 1440 px in light and dark |
+| Chart colours (validation script) | Dark mode: all checks pass. Light mode: lightness, colour separation for colour-blind vision and normal vision pass. Contrast against white is below 3:1 for four colours, so the legend and table are required, and they are present |
 
-**State Management**
-- "I want to save dark mode after refreshing."
-- "How do I add a timer or counter?"
+**Tests that can fail.** After adding the two visual-fix tests, the old CSS was put back temporarily. Exactly those two tests failed, and they passed again with the new CSS. This showed the tests really detect those problems.
 
-**Performance and Debugging**
-- "How do I test my website using Lighthouse?"
-- "What parts didn't I use to remove?"
-- "Why is my event listener running more than once?"
-- "Can I stop the same project from appearing twice?"
-- "Avoid repeating the same HTML when creating project cards?"
-- "Can I make sure the API content doesn't break my page layout?"
-- "Check this what's wrong" (with my JavaScript code).
-- "It's still accepting empty fields, fix."
+The automated tests were run during development. They are not part of the submitted repository, so the results above are the reported results.
 
-## 5. My Role and Understanding
+## 7. Problems Found and Fixed
 
-I provided my Assignment 2 portfolio, the Assignment 3 requirements, and questions about the code.
+These problems were found by the tests or by looking at screenshots, and fixed during the work.
 
-Claude helped develop and organize the project. I also used ChatGPT to understand the implementation and solve programming problems.
+| Problem | How it was found | Fix |
+|---|---|---|
+| Legend colour squares were grey | Screenshot review | The colour variable was overridden by a more specific CSS rule; the squares now use the variable with a fallback |
+| Several Assignment 3 tests failed after the overview was added | Running the full suite | The new legend placeholders reused the class `.skeleton`, which the old tests counted. They were renamed `.skeleton-chip` |
+| Some new tests were wrong, not the site (tie ordering, a click racing a retry, a theme switch during a print test) | Failing tests that did not match the real behaviour | The expectations were corrected after checking the behaviour by hand |
+| Printing in dark mode showed dark colours halfway through a transition | Print test | Transitions and animations are switched off in print |
+| Project images sat in pink bars, and the tall event photo was a thin strip | Screenshot review | Image box uses the screenshot's shape and `object-fit: cover`; the event photo is positioned on the phone |
+| GitHub search box was 8 px lower and 2 px shorter than the dropdowns beside it | Screenshot review and measuring the elements | Same label gap and same height for all three controls |
+| A line in my first presentation script called the print layout a one-page résumé | Compared with the test result (up to 2 pages) | Reworded to "a clean print layout" |
 
-I learned:
+## 8. Innovation: Creative Uses of AI
 
-- How `fetch()` and `async/await` work.
-- Why `response.json()` needs `await`.
-- How to use `response.ok` and `try/catch`.
-- How `.filter()`, `.sort()`, and `.slice()` work.
-- How to combine searching, filtering, and sorting.
-- How to save user preferences using `localStorage`.
-- How `.trim()` prevents submitting spaces as input.
-- Why the `input` event runs every time a user types.
-- How debouncing improves performance.
-- How `AbortController` manages API requests.
-- How `textContent` safely displays API information.
-- Why reusable functions improve code organization.
+- **A checked colour palette.** Instead of choosing chart colours by eye, the colours were run through a validation script that simulates colour-blind vision and checks contrast. The script's warning about low contrast in light mode is the reason the chart has a legend and a table.
+- **Tests that prove themselves.** New tests were checked against the old, broken code to make sure they fail when the problem is present.
+- **A fake GitHub for reliable tests.** The tests replace the GitHub API with mock answers, so every case (success, empty, rate limit, 404, timeout, bad data) can be tested without internet.
+- **Looking at the page, not just the code.** A script took screenshots of the site on desktop, phone and in dark mode with sample data, so layout problems such as the pink bars could be seen and fixed.
+- **A keyboard-first feature for a portfolio.** The Quick Menu gives a power-user shortcut, and it works by touch, with a screen reader and without breaking older browsers.
 
-## 6. Problem-Solving and Debugging
+## 9. Limitations
 
-During development, I used AI to understand and address several problems.
+- The GitHub overview was verified with mock data. The environment used for development could not reach GitHub, so my real repositories need to be checked once on the published site.
+- Testing was done in Chrome (including simulated phone and tablet sizes). Safari and Firefox have not been tested.
+- Lighthouse was run on a local server, before the GitHub section loads, because that section loads only when scrolled into view. Scores on the published site may differ.
+- The contact form is in demo mode: it validates everything but sends no email until a form service address is set in `js/script.js`.
+- Project dates and levels are typed by hand in the HTML.
 
-**Problem 1: GitHub API data was not processed correctly.**
+## 10. AI Usage Log
 
-I forgot to use `await` with `response.json()`. ChatGPT explained that it returns a Promise and that I must wait for the data before processing it.
-
-**Problem 2: Project sorting was incorrect.**
-
-I tried subtracting date strings directly. ChatGPT explained how to convert dates and sort projects from newest to oldest.
-
-**Problem 3: Empty contact form fields were accepted.**
-
-My validation used `&&`, which only rejected the form when all fields were empty. I changed it to `||` and used `.trim()` to reject spaces.
-
-**Problem 4: Search appeared to run multiple times.**
-
-I learned that the `input` event runs after each character. ChatGPT explained debouncing to reduce unnecessary updates.
-
-**Problem 5: GitHub API failures.**
-
-AI helped with fallback projects, friendly error messages, and a Retry button so the website could still display projects when GitHub was unavailable.
-
-**Problem 6: Duplicate project cards.**
-
-ChatGPT explained how clearing the container and using reusable functions can prevent duplicate cards.
-
-**Problem 7: Outdated API responses.**
-
-ChatGPT explained how `AbortController` and request checks prevent older responses from replacing newer ones.
-
-**Problem 8: Layout shift during loading.**
-
-Claude identified a layout-shift issue during Lighthouse testing and adjusted the page to reserve space for dynamic content.
-
-## 7. Performance Improvements and Testing
-
-Claude assisted with the following reported improvements:
-
-- Converted images to WebP, reducing their combined size from approximately 1,622 KB to 49 KB.
-- Added image dimensions to reduce layout shifts.
-- Used `defer` for JavaScript loading.
-- Improved CSS organization using custom properties.
-- Removed repeated code.
-- Added automated browser tests.
-- Used Lighthouse to check performance, accessibility, best practices, and SEO.
-- Fixed a layout-shift issue found during testing.
-
-Claude reported **100/100 for all four Lighthouse categories** in repeated local tests and approximately 79 automated browser tests.
-
-I also used ChatGPT to understand how to test the website manually and run the tests.
-
-I ran `npm install` inside the `tests` folder successfully, installing the required dependencies with no reported vulnerabilities.
-
-The automated test results and Lighthouse scores should be confirmed on the final submitted version.
-
-## 8. Limitations
-
-- The GitHub API depends on an external service, so fallback projects are provided for unavailable data.
-- The real GitHub repositories should be checked on the published website.
-- Project dates and information should be checked for accuracy.
-- The contact form uses demo mode unless a working form service is configured.
-- Lighthouse scores may differ between local and published versions.
-- Browser compatibility should be checked on other devices.
-
-## 9. AI Usage Log
-
-| Tool | Date | Purpose | Files Affected |
+| Tool | Date | Purpose | Files affected |
 |---|---|---|---|
-| Claude | Nov 21, 2026 | Extend Assignment 2 into Assignment 3 | Portfolio files |
-| Claude | Nov 21, 2026 | Implement GitHub API integration | `index.html`, `js/script.js`, `css/styles.css` |
-| Claude | Nov 21, 2026 | Add advanced logic and state management | HTML, CSS, JavaScript |
-| Claude | Nov 21, 2026 | Optimize images and performance | `assets/images/`, HTML, CSS |
-| Claude | Nov 21, 2026 | Implement contact form improvements | HTML, CSS, JavaScript |
-| Claude | Nov 21, 2026 | Create automated tests and fix layout issues | `tests/`, HTML, JavaScript |
-| Claude | Nov 21, 2026 | Prepare documentation | `README.md`, `docs/` |
-| ChatGPT | Nov 21, 2026 | Explain Assignment 3 and GitHub API concepts | Code guidance |
-| ChatGPT | Nov 21, 2026 | Explain searching, filtering, sorting, and project counts | JavaScript guidance |
-| ChatGPT | Nov 21, 2026 | Explain fallback projects, API errors, and retry functionality | JavaScript guidance |
-| ChatGPT | Nov 21, 2026 | Explain dark mode persistence and timer functionality | JavaScript guidance |
-| ChatGPT | Nov 21, 2026 | Help debug contact form validation and event listeners | JavaScript guidance |
-| ChatGPT | Nov 21, 2026 | Explain Lighthouse, code reuse, and performance | HTML, CSS, JavaScript guidance |
-| ChatGPT | Nov 21, 2026 | Update AI Usage Report | `docs/ai-usage-report.md` |
+| Claude | Nov 28, 2026 | Start Assignment 4 from my Assignment 3 portfolio | Whole project |
+| Claude | Nov 28, 2026 | Quick Menu, GitHub overview, offline banner, print layout | `index.html`, `css/styles.css`, `js/script.js` |
+| Claude | Nov 28, 2026 | 404 page and link-preview image | `404.html`, `assets/images/social-preview.png`, `index.html` |
+| Claude | Nov 28, 2026 | Automated tests for the new features (63 tests) | Test files (not submitted) |
+| Claude | Nov 28, 2026 | Fix project images and search box alignment, with 2 new tests | `css/styles.css` |
+| Claude | Nov 28, 2026 | Run Lighthouse, ESLint and html-validate | Reports only |
+| Claude | Nov 28, 2026 | Presentation script and change list | Script and notes (not submitted) |
+| Claude | Nov 28, 2026 | Update this report and the other documentation | `docs/`, `README.md` |
 
-## 10. Conclusion
+## 11. Conclusion
 
-I used Claude and ChatGPT as development and learning assistants during Assignment 3.
+*Shahad: write 3 to 5 sentences in your own words. Say what you learned in this assignment, which part of the AI's work you checked or changed yourself, and what you would do differently next time.*
 
-Claude mainly helped implement, organize, optimize, test, and document the portfolio. ChatGPT helped me understand the requirements, learn JavaScript concepts, identify errors, and improve the code.
+## 12. AI Declaration
 
-AI helped me improve my understanding of API integration, complex logic, state management, performance, and debugging.
+*Shahad: read this draft. Keep only the sentences that are true for you, then add the date and your signature.*
 
-I am responsible for reviewing, testing, and understanding the final submitted project.
-
-## 11. AI Declaration
-
-I declare that I used Claude and ChatGPT as AI assistants during Assignment 3. Claude helped with coding, testing, and documentation, while ChatGPT helped me understand the requirements, debug errors, and improve my code. I reviewed the AI-generated work and take responsibility for my final submission.
+I declare that I used Claude as an AI assistant during Assignment 4 to help write code, tests and documentation for my portfolio. I reviewed the AI-generated work and I take responsibility for my final submission. Every commit in the repository carries a `Co-Authored-By: Claude` line to show where AI helped.
 
 **Name:** Shahad Alzahrani  
 **Student ID:** 202323210  
-**Date:** November 21, 2026  
-**Signature:** Shahad Azlahrani
+**Date:**  
+**Signature:**  
