@@ -1,5 +1,5 @@
 /* =========================================================
-   Portfolio styles — Assignment 3
+   Portfolio styles — final version (Assignment 4)
    Theming uses CSS custom properties: the dark theme only
    overrides the variables below instead of repeating every rule.
 ========================================================= */
@@ -52,6 +52,15 @@
   --error-text: #a11236;
   --notice-bg: #fff3d6;
   --notice-text: #6b4a00;
+
+  /* Language chart: categorical colours in a fixed order. Checked for
+     colour-blind separation against the card surface in both themes. */
+  --lang-1: #257de0;
+  --lang-2: #f47230;
+  --lang-3: #00b894;
+  --lang-4: #f2a600;
+  --lang-5: #ee7fac;
+  --lang-other: #767676;
 }
 
 .dark-mode {
@@ -89,6 +98,13 @@
   --error-text: #ffe0e8;
   --notice-bg: #4a3a12;
   --notice-text: #ffe9b0;
+
+  --lang-1: #338ced;
+  --lang-2: #e76624;
+  --lang-3: #00a888;
+  --lang-4: #d28e05;
+  --lang-5: #e24d8b;
+  --lang-other: #a8a8a8;
 }
 
 
@@ -158,6 +174,10 @@ header h1 {
 ========================= */
 
 nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 8px;
   margin-bottom: 20px;
 }
 
@@ -165,12 +185,14 @@ nav a {
   color: white;
   text-decoration: none;
   font-weight: bold;
-  margin: 0 15px;
-  transition: color 0.3s ease;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: color 0.3s ease, background-color 0.3s ease;
 }
 
 nav a:hover {
-  color: #f7c5d5;
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 
@@ -660,7 +682,9 @@ select:disabled {
 
 button:focus-visible,
 nav a:focus-visible,
-main a:focus-visible {
+main a:focus-visible,
+footer a:focus-visible,
+summary:focus-visible {
   outline: 3px solid #d77b9a;
   outline-offset: 3px;
 }
@@ -670,12 +694,14 @@ main a:focus-visible {
    Theme Button
 ========================= */
 
-#themeButton {
+#themeButton,
+#paletteButton {
   background-color: #f8d7e2;
   color: #800020;
 }
 
-#themeButton:hover {
+#themeButton:hover,
+#paletteButton:hover {
   background-color: white;
 }
 
@@ -807,6 +833,359 @@ html:not(.has-name) #clearVisitor {
 
 
 /* =========================
+   Skip link (keyboard users)
+========================= */
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #800020;
+  font-weight: bold;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 3px solid #d77b9a;
+}
+
+
+/* =========================
+   Skills
+========================= */
+
+.skills-title {
+  margin: 22px 0 10px;
+  color: var(--card-heading);
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-list li {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+
+/* =========================
+   GitHub overview (totals + language bar)
+========================= */
+
+.insights {
+  margin: 20px 0 8px;
+  padding: 20px;
+  background-color: var(--surface);
+  border-radius: 12px;
+  border-left: 4px solid var(--primary);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.insights-title {
+  margin: 0 0 14px;
+  color: var(--card-heading);
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  margin: 0 0 20px;
+}
+
+.stat-tile dt {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--muted);
+}
+
+.stat-tile dd {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.insights-subtitle {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--muted);
+}
+
+/* Thin segmented bar: 8px marks with a 2px gap; each segment's hit area is
+   taller than the mark so it is easy to hover. */
+.lang-bar {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 12px;
+}
+
+.lang-seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 6px;
+  height: 24px;
+}
+
+.lang-seg::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 4px;
+  background-color: var(--seg, var(--lang-other));
+  transition: transform 0.2s ease;
+}
+
+.lang-seg:hover::before {
+  transform: scaleY(1.6);
+}
+
+.lang-c1 { --seg: var(--lang-1); }
+.lang-c2 { --seg: var(--lang-2); }
+.lang-c3 { --seg: var(--lang-3); }
+.lang-c4 { --seg: var(--lang-4); }
+.lang-c5 { --seg: var(--lang-5); }
+.lang-other { --seg: var(--lang-other); }
+
+/* Loading state: shimmering placeholders keep the card the same size */
+.lang-seg.lang-loading::before {
+  background: linear-gradient(90deg, var(--surface-alt) 25%, var(--accent-soft) 50%, var(--surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.lang-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  min-height: 24px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.lang-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.lang-legend .swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background-color: var(--seg, var(--lang-other));
+}
+
+.lang-legend .lang-count {
+  color: var(--muted);
+}
+
+.lang-legend .skeleton-chip {
+  width: 110px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-alt) 25%, var(--accent-soft) 50%, var(--surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.lang-details summary {
+  display: inline-block;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--link);
+}
+
+.lang-table {
+  width: 100%;
+  max-width: 480px;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.lang-table th,
+.lang-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--field-border);
+}
+
+.lang-table th:not(:first-child),
+.lang-table td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.insights.is-loading .lang-details {
+  visibility: hidden;
+}
+
+
+/* =========================
+   Quick menu (command palette)
+========================= */
+
+.palette {
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(520px, 80vh);
+  margin: 10vh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+.palette[open] {
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.2s ease;
+}
+
+.palette::backdrop {
+  background-color: rgba(31, 13, 19, 0.6);
+}
+
+.palette-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--field-border);
+}
+
+.palette-search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px; /* 16px stops iPhones from zooming into the field */
+}
+
+.palette-close {
+  padding: 8px 12px;
+  font-size: 13px;
+  background-color: var(--chip-bg);
+  color: var(--chip-text);
+}
+
+.palette-close:hover {
+  background-color: var(--chip-hover-bg);
+  color: var(--chip-hover-text);
+}
+
+.palette-list {
+  flex: 1;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.palette-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.palette-option[aria-selected="true"] {
+  background-color: var(--chip-active-bg);
+  color: var(--chip-active-text);
+}
+
+.palette-tag {
+  flex: none;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--muted);
+}
+
+.palette-option[aria-selected="true"] .palette-tag {
+  color: inherit;
+}
+
+.palette-empty {
+  margin: 0;
+  padding: 24px 16px;
+  text-align: center;
+  font-weight: bold;
+  color: var(--muted);
+}
+
+.palette-hint {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--field-border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Touch screens have no keyboard shortcuts to explain */
+@media (hover: none) {
+  .palette-hint {
+    display: none;
+  }
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--field-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background-color: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+
+/* =========================
+   Offline banner
+========================= */
+
+.connection-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 8px;
+  background-color: var(--notice-bg);
+  color: var(--notice-text);
+  font-weight: bold;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+
+/* =========================
    Footer
 ========================= */
 
@@ -815,6 +1194,33 @@ footer {
   color: white;
   text-align: center;
   padding: 18px;
+}
+
+footer p {
+  margin: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 8px !important;
+  font-size: 14px;
+}
+
+footer a {
+  color: #fff;
+}
+
+footer .link-btn {
+  font-size: 14px;
+}
+
+/* Visible on paper only */
+.print-only {
+  display: none;
 }
 
 
@@ -830,11 +1236,6 @@ footer {
 
   header h1 {
     font-size: 30px;
-  }
-
-  nav a {
-    display: block;
-    margin: 8px 0;
   }
 
   .projects-container,
@@ -880,6 +1281,129 @@ footer {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+}
+
+
+/* =========================
+   Print: a clean one-page résumé view (About, Projects, Achievements)
+   Use the "Print or save as PDF" button or the quick menu.
+========================= */
+
+@media print {
+
+  /* Always print in light colours, even if dark mode is on */
+  html,
+  html.dark-mode {
+    --bg: #fff;
+    --text: #000;
+    --surface: #fff;
+    --surface-alt: #f3f3f3;
+    --heading: #800020;
+    --card-heading: #800020;
+    --link: #800020;
+    --muted: #444;
+    --primary: #800020;
+    --on-primary: #fff;
+    --accent-soft: #fff;
+    --chip-bg: #fff;
+    --chip-text: #800020;
+    --shadow: transparent;
+    --shadow-hover: transparent;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  header {
+    padding: 0 0 12pt;
+    background: none;
+    color: #000;
+    text-align: left;
+    border-bottom: 2pt solid #800020;
+  }
+
+  header h1 {
+    color: #800020;
+    font-size: 26pt;
+  }
+
+  .tagline {
+    margin: 4pt 0 0;
+  }
+
+  /* Interactive parts have no use on paper */
+  header nav,
+  #greeting,
+  .visitor-bar,
+  .visitor-message,
+  .session-info,
+  .skip-link,
+  .controls,
+  .project-status,
+  .empty-box,
+  #github,
+  #contact,
+  .footer-links,
+  .connection-banner,
+  .palette {
+    display: none !important;
+  }
+
+  main {
+    max-width: none;
+    padding: 14pt 0 0;
+  }
+
+  section {
+    margin-bottom: 16pt;
+  }
+
+  .projects-container,
+  .achievements-container {
+    display: block;
+  }
+
+  .project-card,
+  .achievement-card {
+    margin-bottom: 10pt;
+    padding: 10pt;
+    border: 1pt solid #bbb;
+    box-shadow: none;
+    animation: none;
+    break-inside: avoid;
+  }
+
+  .project-image-box {
+    height: 150pt;
+    margin-bottom: 8pt;
+  }
+
+  .skill-list li {
+    border: 1pt solid #800020;
+  }
+
+  main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #444;
+  }
+
+  footer {
+    padding: 8pt 0 0;
+    background: none;
+    color: #000;
+    text-align: left;
+    border-top: 1pt solid #bbb;
+  }
+
+  .print-only {
+    display: block;
   }
 
 }

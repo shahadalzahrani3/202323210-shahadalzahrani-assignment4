@@ -8,6 +8,16 @@
   <title>Shahad Alzahrani | Portfolio</title>
   <meta name="description" content="Portfolio of Shahad Alzahrani, a Computer Science student focused on data analytics and web development.">
   <meta name="theme-color" content="#800020">
+  <link rel="canonical" href="https://shahadalzahrani3.github.io/202323210-shahadalzahrani-assignment4/">
+
+  <!-- Link preview (shown when the site is shared in chats and social media) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shahad Alzahrani | Portfolio">
+  <meta property="og:description" content="Portfolio of Shahad Alzahrani, a Computer Science student focused on data analytics and web development.">
+  <meta property="og:url" content="https://shahadalzahrani3.github.io/202323210-shahadalzahrani-assignment4/">
+  <meta property="og:image" content="https://shahadalzahrani3.github.io/202323210-shahadalzahrani-assignment4/assets/images/social-preview.png">
+  <meta property="og:image:alt" content="Shahad Alzahrani, Computer Science student. Data analytics and web development portfolio.">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- Inline SVG favicon: avoids an extra request and a 404 for favicon.ico -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23800020'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E">
@@ -37,8 +47,11 @@
 
 <body>
 
+  <!-- Lets keyboard and screen-reader users jump past the header -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <!-- Header -->
-  <header>
+  <header id="top">
 
     <h1>Shahad Alzahrani</h1>
 
@@ -82,6 +95,12 @@
         Dark Mode
       </button>
 
+      <!-- Opens the command palette (also Ctrl+K / Cmd+K) -->
+      <button id="paletteButton" type="button" aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K">
+        Quick Menu
+      </button>
+
     </div>
 
     <p id="visitorMessage" class="visitor-message" role="status" aria-live="polite"></p>
@@ -97,7 +116,7 @@
   </header>
 
 
-  <main>
+  <main id="main">
 
     <!-- About Me -->
     <section id="about">
@@ -110,10 +129,16 @@
         and building useful applications.
       </p>
 
-      <p>
-        <strong>Skills:</strong>
-        Python, Java, SQL, HTML, CSS, JavaScript
-      </p>
+      <h3 class="skills-title">Skills</h3>
+
+      <ul class="skill-list" aria-label="Skills">
+        <li>Python</li>
+        <li>Java</li>
+        <li>SQL</li>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+      </ul>
 
     </section>
 
@@ -287,6 +312,54 @@
             rel="noopener noreferrer">@shahadalzahrani3</a>),
         loaded with the GitHub REST API.
       </p>
+
+      <!-- Overview built from the same API data: totals and a language bar.
+           Hidden until the script runs; shows placeholders while loading. -->
+      <div id="repoInsights" class="insights" aria-labelledby="insightsHeading" hidden>
+
+        <h3 id="insightsHeading" class="insights-title">GitHub at a glance</h3>
+
+        <dl class="stat-tiles">
+          <div class="stat-tile">
+            <dt>Repositories</dt>
+            <dd id="statRepos">&ndash;</dd>
+          </div>
+          <div class="stat-tile">
+            <dt>Languages</dt>
+            <dd id="statLanguages">&ndash;</dd>
+          </div>
+          <div class="stat-tile">
+            <dt>Total stars</dt>
+            <dd id="statStars">&ndash;</dd>
+          </div>
+          <div class="stat-tile">
+            <dt>Last updated</dt>
+            <dd id="statUpdated">&ndash;</dd>
+          </div>
+        </dl>
+
+        <p class="insights-subtitle">Languages by number of repositories</p>
+
+        <div id="langBar" class="lang-bar" role="img" aria-label="Loading language overview"></div>
+
+        <ul id="langLegend" class="lang-legend"></ul>
+
+        <details class="lang-details">
+          <summary>View as a table</summary>
+          <table class="lang-table">
+            <caption class="visually-hidden">Repositories by language</caption>
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Repositories</th>
+                <th scope="col">Share</th>
+              </tr>
+            </thead>
+            <tbody id="langTable"></tbody>
+          </table>
+        </details>
+
+      </div>
 
       <!-- Search, filter and sort (disabled until the data has loaded;
            kept in place so the page does not jump when the data arrives) -->
@@ -480,7 +553,58 @@
       &copy; 2026 Shahad Alzahrani. All rights reserved.
     </p>
 
+    <p class="footer-links">
+      <a href="https://github.com/shahadalzahrani3/202323210-shahadalzahrani-assignment4"
+         target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+      <button id="printButton" type="button" class="link-btn">Print or save as PDF</button>
+      <a href="#top">Back to top</a>
+    </p>
+
+    <!-- Only appears on paper, so a printed copy still shows where to find the site -->
+    <p class="print-only">Portfolio online: https://shahadalzahrani3.github.io/202323210-shahadalzahrani-assignment4/</p>
+
   </footer>
+
+
+  <!-- Shown only while the device is offline -->
+  <div id="connectionBanner" class="connection-banner" role="status" aria-live="polite" hidden></div>
+
+
+  <!-- Quick menu (command palette): a native dialog, so focus stays inside
+       it and Esc closes it without extra code -->
+  <dialog id="palette" class="palette" aria-labelledby="paletteTitle">
+
+    <h2 id="paletteTitle" class="visually-hidden">Quick menu</h2>
+
+    <div class="palette-search">
+      <label for="paletteInput" class="visually-hidden">Type a command</label>
+      <input
+        type="text"
+        id="paletteInput"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="paletteList"
+        aria-autocomplete="list"
+        placeholder="Search commands..."
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button type="button" id="paletteClose" class="palette-close"
+              aria-label="Close quick menu">Esc</button>
+    </div>
+
+    <ul id="paletteList" class="palette-list" role="listbox" aria-label="Commands"></ul>
+
+    <p id="paletteEmpty" class="palette-empty" role="status" hidden></p>
+
+    <p class="palette-hint">
+      <kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move,
+      <kbd>Enter</kbd> to run,
+      <kbd>Esc</kbd> to close.
+      Open anytime with <kbd id="paletteShortcut">Ctrl+K</kbd>.
+    </p>
+
+  </dialog>
 
 
 </body>

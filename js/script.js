@@ -1,5 +1,5 @@
 /* ==========================================================
-   Portfolio script — Assignment 3
+   Portfolio script — final version (Assignment 4)
 
    1. Configuration
    2. Helpers
@@ -8,8 +8,10 @@
    5. Visitor name and greeting
    6. Session: visit counter and time-on-site timer
    7. Projects: filter and sort
-   8. GitHub repositories (external API)
+   8. GitHub repositories (external API) and the overview chart
    9. Contact form
+   10. Quick menu (command palette)
+   11. Connection status and printing
 ========================================================== */
 
 (function () {
@@ -483,6 +485,19 @@
   const repoErrorText = $("#repoErrorText");
   const repoEmpty = $("#repoEmpty");
 
+  // Overview card (totals and language bar)
+  const insights = $("#repoInsights");
+  const statRepos = $("#statRepos");
+  const statLanguages = $("#statLanguages");
+  const statStars = $("#statStars");
+  const statUpdated = $("#statUpdated");
+  const langBar = $("#langBar");
+  const langLegend = $("#langLegend");
+  const langTable = $("#langTable");
+
+  // The bar shows the five most common languages; the rest is grouped
+  const MAX_LANGUAGES = 5;
+
   let allRepos = [];
   let lastSynced = 0;
 
@@ -666,6 +681,7 @@
 
     repoList.setAttribute("aria-busy", "true");
     repoList.replaceChildren(...placeholders);
+    showInsightsSkeleton();
     repoStatus.textContent = "Loading repositories from GitHub...";
     repoNotice.hidden = true;
     repoError.hidden = true;
@@ -676,6 +692,7 @@
   function showError(error) {
     repoList.setAttribute("aria-busy", "false");
     repoList.replaceChildren();
+    insights.hidden = true;
     repoStatus.textContent = "";
     setRepoControlsEnabled(false);
     repoEmpty.hidden = true;
@@ -692,6 +709,7 @@
 
     buildLanguageOptions();
     setRepoControlsEnabled(repos.length > 0);
+    renderInsights(repos);
     renderRepos();
   }
 
@@ -716,6 +734,141 @@
       return option.value === previous;
     });
     repoLanguage.value = stillExists ? previous : "all";
+  }
+
+  // ----- overview: totals and language bar -----
+
+  // Turn the repository list into the numbers the overview shows
+  function summarizeRepos(repos) {
+    const counts = new Map();
+    let stars = 0;
+    let latest = 0;
+    let withoutLanguage = 0;
+
+    repos.forEach(function (repo) {
+      stars += repo.stars;
+      latest = Math.max(latest, repo.updated);
+
+      if (repo.language) {
+        counts.set(repo.language, (counts.get(repo.language) || 0) + 1);
+      } else {
+        withoutLanguage++;
+      }
+    });
+
+    // Most common first; equal counts are ordered by name so it never flickers
+    const ranked = Array.from(counts.entries()).sort(function (a, b) {
+      return b[1] - a[1] || a[0].localeCompare(b[0]);
+    });
+
+    const parts = ranked.slice(0, MAX_LANGUAGES).map(function (entry) {
+      return { name: entry[0], count: entry[1], other: false };
+    });
+
+    const otherCount = ranked.slice(MAX_LANGUAGES).reduce(function (sum, entry) {
+      return sum + entry[1];
+    }, withoutLanguage);
+
+    if (otherCount > 0) {
+      parts.push({ name: "Other", count: otherCount, other: true });
+    }
+
+    return {
+      total: repos.length,
+      languages: counts.size,
+      stars: stars,
+      latest: latest,
+      parts: parts
+    };
+  }
+
+  // Placeholders with the same layout as the real overview, so nothing jumps
+  function showInsightsSkeleton() {
+    const chips = [];
+
+    for (let i = 0; i < MAX_LANGUAGES; i++) {
+      chips.push(el("li", "skeleton-chip"));
+    }
+
+    insights.hidden = false;
+    insights.classList.add("is-loading");
+    insights.setAttribute("aria-busy", "true");
+
+    [statRepos, statLanguages, statStars, statUpdated].forEach(function (tile) {
+      tile.textContent = "\u2013";
+    });
+
+    langBar.setAttribute("aria-label", "Loading language overview");
+    langBar.replaceChildren(el("span", "lang-seg lang-loading"));
+    langLegend.replaceChildren(...chips);
+    langTable.replaceChildren();
+  }
+
+  function renderInsights(repos) {
+    insights.classList.remove("is-loading");
+    insights.removeAttribute("aria-busy");
+
+    if (repos.length === 0) {
+      insights.hidden = true;
+      return;
+    }
+
+    const summary = summarizeRepos(repos);
+    const segments = [];
+    const legendItems = [];
+    const tableRows = [];
+    const descriptions = [];
+
+    summary.parts.forEach(function (part, index) {
+      const share = Math.round((part.count / summary.total) * 100);
+      const colorClass = part.other ? "lang-other" : "lang-c" + (index + 1);
+      const noun = part.count === 1 ? " repository" : " repositories";
+      const description = part.name + ": " + part.count + noun + " (" + share + "%)";
+
+      // Bar segment: width follows the count. Names come from the API, so
+      // they are only ever inserted as text.
+      const segment = el("span", "lang-seg " + colorClass);
+      segment.style.flexGrow = String(part.count);
+      segment.title = description;
+      segments.push(segment);
+
+      // Legend entry: the colour mark sits next to the name and numbers
+      const item = el("li", colorClass);
+      const swatch = el("span", "swatch");
+      swatch.setAttribute("aria-hidden", "true");
+      item.append(
+        swatch,
+        el("span", "lang-name", part.name),
+        el("span", "lang-count", part.count + " \u00b7 " + share + "%")
+      );
+      legendItems.push(item);
+
+      // Table row: the same numbers without needing colour or a mouse
+      const row = el("tr");
+      row.append(
+        el("th", "", part.name),
+        el("td", "", String(part.count)),
+        el("td", "", share + "%")
+      );
+      row.firstChild.setAttribute("scope", "row");
+      tableRows.push(row);
+
+      descriptions.push(description);
+    });
+
+    statRepos.textContent = String(summary.total);
+    statLanguages.textContent = String(summary.languages);
+    statStars.textContent = summary.stars.toLocaleString("en");
+    statUpdated.textContent = summary.latest ? formatDate(summary.latest) : "\u2013";
+
+    langBar.setAttribute(
+      "aria-label",
+      "Repositories by language. " + descriptions.join("; ") + "."
+    );
+    langBar.replaceChildren(...segments);
+    langLegend.replaceChildren(...legendItems);
+    langTable.replaceChildren(...tableRows);
+    insights.hidden = false;
   }
 
   // ----- search, filter and sort -----
@@ -1252,6 +1405,310 @@
 
 
   /* ========================================================
+     10. Quick menu (command palette)
+
+     Press Ctrl+K (Cmd+K on a Mac) or use the "Quick Menu" button.
+     Type to narrow the list, move with the arrow keys, press Enter.
+     It is a native <dialog>, so the browser keeps the focus inside it,
+     closes it on Esc and returns focus to where the visitor was.
+
+     Every command reuses a function that already exists above
+     (setState, renderProjects, loadRepos...), so the menu is only
+     another way to reach the same features.
+  ======================================================== */
+
+  const palette = $("#palette");
+  const paletteInput = $("#paletteInput");
+  const paletteList = $("#paletteList");
+  const paletteEmpty = $("#paletteEmpty");
+  const paletteButton = $("#paletteButton");
+
+  const paletteSupported = typeof palette.showModal === "function";
+  const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  // Scroll to a section and move the keyboard focus to its heading
+  function goTo(sectionId) {
+    const section = document.getElementById(sectionId);
+
+    if (!section) {
+      return;
+    }
+
+    section.scrollIntoView();
+
+    const heading = $("h2", section);
+
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  // Change the project filters, then bring the result into view
+  function showProjects(changes) {
+    setState(changes);
+    renderProjects();
+    goTo("projects");
+  }
+
+  // A command has: group (shown on the right), label (text or a function
+  // for labels that depend on the current state), keywords (extra search
+  // words) and run().
+  const COMMANDS = [
+    { group: "Go to", label: "About me", keywords: "bio skills",
+      run: function () { goTo("about"); } },
+    { group: "Go to", label: "Projects", keywords: "work portfolio",
+      run: function () { goTo("projects"); } },
+    { group: "Go to", label: "GitHub repositories", keywords: "code api",
+      run: function () { goTo("github"); } },
+    { group: "Go to", label: "Achievements", keywords: "awards scholarship ielts",
+      run: function () { goTo("achievements"); } },
+    { group: "Go to", label: "Contact form", keywords: "email message write",
+      run: function () { goTo("contact"); fields.name.focus({ preventScroll: true }); } },
+
+    { group: "Projects", label: "Show beginner projects", keywords: "level easy filter",
+      run: function () { showProjects({ level: "beginner" }); } },
+    { group: "Projects", label: "Show advanced projects", keywords: "level hard filter",
+      run: function () { showProjects({ level: "advanced" }); } },
+    { group: "Projects", label: "Show web development projects", keywords: "category filter",
+      run: function () { showProjects({ category: "web" }); } },
+    { group: "Projects", label: "Show database projects", keywords: "category sql filter",
+      run: function () { showProjects({ category: "database" }); } },
+    { group: "Projects", label: "Reset project filters", keywords: "clear all show every",
+      run: function () { resetProjectFilters(); goTo("projects"); } },
+
+    { group: "GitHub", label: "Search repositories", keywords: "find",
+      run: function () {
+        goTo("github");
+        if (!repoSearch.disabled) { repoSearch.focus({ preventScroll: true }); }
+      } },
+    { group: "GitHub", label: "Sort repositories by stars", keywords: "most popular",
+      run: function () { sortRepos("stars"); } },
+    { group: "GitHub", label: "Sort repositories by last update", keywords: "recent newest",
+      run: function () { sortRepos("updated"); } },
+    { group: "GitHub", label: "Refresh GitHub data", keywords: "reload retry sync",
+      run: function () { goTo("github"); loadRepos(true); } },
+    { group: "GitHub", label: "Open my GitHub profile", keywords: "external link",
+      run: function () {
+        window.open(GITHUB_PROFILE_URL + encodeURIComponent(CONFIG.githubUser),
+          "_blank", "noopener,noreferrer");
+      } },
+
+    { group: "Page", keywords: "theme light dark appearance switch",
+      label: function () {
+        return currentTheme() === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      },
+      run: function () { themeButton.click(); } },
+    { group: "Page", label: "Change visitor name", keywords: "greeting rename",
+      run: function () {
+        window.scrollTo(0, 0);
+        if (state.visitorName) { clearVisitor.click(); } else { visitorInput.focus(); }
+      } },
+    { group: "Page", label: "Print or save as PDF", keywords: "resume cv download paper",
+      run: function () { window.print(); } }
+  ];
+
+  function sortRepos(order) {
+    setState({ repoSort: order });
+
+    // Before the data arrives, the saved choice is simply used when it does
+    if (allRepos.length > 0) {
+      renderRepos();
+    }
+  }
+
+  function commandLabel(command) {
+    return typeof command.label === "function" ? command.label() : command.label;
+  }
+
+  let visibleCommands = [];
+  let activeIndex = 0;
+
+  function setActive(index) {
+    const options = $$(".palette-option", paletteList);
+
+    activeIndex = options.length === 0
+      ? 0
+      : (index + options.length) % options.length;
+
+    options.forEach(function (option, i) {
+      option.setAttribute("aria-selected", String(i === activeIndex));
+    });
+
+    if (options.length > 0) {
+      paletteInput.setAttribute("aria-activedescendant", options[activeIndex].id);
+      options[activeIndex].scrollIntoView({ block: "nearest" });
+    } else {
+      paletteInput.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  // Every word typed must appear somewhere in the label, group or keywords
+  function renderPalette() {
+    const query = paletteInput.value.trim();
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+    visibleCommands = COMMANDS.filter(function (command) {
+      const text = (commandLabel(command) + " " + command.group + " " + command.keywords)
+        .toLowerCase();
+
+      return words.every(function (word) { return text.includes(word); });
+    });
+
+    const options = visibleCommands.map(function (command, index) {
+      const option = el("li", "palette-option");
+      option.id = "paletteOption" + index;
+      option.dataset.index = String(index);
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", "false");
+      option.append(
+        el("span", "palette-label", commandLabel(command)),
+        el("span", "palette-tag", command.group)
+      );
+      return option;
+    });
+
+    paletteList.replaceChildren(...options);
+    paletteEmpty.hidden = options.length > 0;
+    paletteEmpty.textContent = options.length > 0
+      ? ""
+      : "No commands match \u201c" + query + "\u201d.";
+
+    setActive(0);
+  }
+
+  function openPalette() {
+    if (!paletteSupported || palette.open) {
+      return;
+    }
+
+    paletteInput.value = "";
+    renderPalette();
+    palette.showModal();
+    paletteInput.focus();
+  }
+
+  function closePalette() {
+    if (palette.open) {
+      palette.close();
+    }
+  }
+
+  function runCommand(index) {
+    const command = visibleCommands[index];
+
+    if (command) {
+      closePalette(); // first, so focus is back on the page before the command moves it
+      command.run();
+    }
+  }
+
+  if (paletteSupported) {
+    $("#paletteShortcut").textContent = isApple ? "\u2318K" : "Ctrl+K";
+
+    paletteButton.addEventListener("click", openPalette);
+    $("#paletteClose").addEventListener("click", closePalette);
+    paletteInput.addEventListener("input", renderPalette);
+
+    paletteInput.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActive(activeIndex + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActive(activeIndex - 1);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        runCommand(activeIndex);
+      }
+    });
+
+    paletteList.addEventListener("click", function (event) {
+      const option = event.target.closest(".palette-option");
+
+      if (option) {
+        runCommand(Number(option.dataset.index));
+      }
+    });
+
+    // Pointer movement (not "mouseover") so scrolling the list with the
+    // wheel does not change the highlighted command by accident
+    paletteList.addEventListener("pointermove", function (event) {
+      const option = event.target.closest(".palette-option");
+
+      if (option && Number(option.dataset.index) !== activeIndex) {
+        setActive(Number(option.dataset.index));
+      }
+    });
+
+    // A click on the dark area around the box lands on the <dialog> itself
+    palette.addEventListener("click", function (event) {
+      if (event.target === palette) {
+        closePalette();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      const isShortcut =
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "k";
+
+      if (isShortcut) {
+        event.preventDefault();
+
+        if (palette.open) {
+          closePalette();
+        } else {
+          openPalette();
+        }
+      }
+    });
+  } else {
+    // Very old browsers have no <dialog>: hide the button instead of
+    // showing one that does nothing. Everything is still reachable by scrolling.
+    paletteButton.hidden = true;
+  }
+
+
+  /* ========================================================
+     11. Connection status and printing
+     - While the device is offline a banner explains which features
+       need the internet.
+     - When the connection returns, GitHub data that failed to load
+       (or is only a saved copy) is fetched again automatically.
+  ======================================================== */
+
+  const connectionBanner = $("#connectionBanner");
+
+  function updateConnection() {
+    const offline = navigator.onLine === false;
+
+    connectionBanner.hidden = !offline;
+    connectionBanner.textContent = offline
+      ? "You are offline. GitHub data and the contact form need an internet connection."
+      : "";
+  }
+
+  window.addEventListener("offline", updateConnection);
+
+  window.addEventListener("online", function () {
+    updateConnection();
+
+    const needsRefresh = !repoError.hidden || !repoNotice.hidden;
+
+    if (needsRefresh) {
+      loadRepos(true);
+    }
+  });
+
+  $("#printButton").addEventListener("click", function () {
+    window.print();
+  });
+
+
+  /* ========================================================
      Start the page
   ======================================================== */
 
@@ -1263,5 +1720,6 @@
   startRepos();
   countVisit();
   startTimer();
+  updateConnection();
 
 })();
