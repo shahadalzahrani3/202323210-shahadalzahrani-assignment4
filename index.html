@@ -315,7 +315,7 @@
 
       <!-- Overview built from the same API data: totals and a language bar.
            Hidden until the script runs; shows placeholders while loading. -->
-      <div id="repoInsights" class="insights" aria-labelledby="insightsHeading" hidden>
+      <div id="repoInsights" class="insights" role="group" aria-labelledby="insightsHeading" hidden>
 
         <h3 id="insightsHeading" class="insights-title">GitHub at a glance</h3>
 
@@ -578,6 +578,8 @@
 
     <div class="palette-search">
       <label for="paletteInput" class="visually-hidden">Type a command</label>
+      <!-- A text field with role="combobox" + a listbox is the standard accessible
+           pattern for a searchable list (not a plain <select>) -->
       <input
         type="text"
         id="paletteInput"

@@ -2,7 +2,7 @@
   "name": "portfolio-browser-tests",
   "version": "1.0.0",
   "private": true,
-  "description": "Automated browser tests for the Assignment 3 portfolio (headless Chrome).",
+  "description": "Automated browser tests for the portfolio (headless Chrome).",
   "scripts": {
     "test": "node run-all.js"
   },

@@ -83,4 +83,102 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Where screenshots taken by the tests are saved
 const shot = (name) => path.join(os.tmpdir(), name);
 
-module.exports = { startServer, launch, watchErrors, makeRunner, assert, sleep, shot, ROOT };
+// ----- helpers for the Assignment 4 test files -----
+
+const DAY = 864e5;
+
+// One repository in the shape the GitHub API returns
+function repo(name, language, options = {}) {
+  return {
+    name,
+    description: options.description === undefined ? "Description of " + name : options.description,
+    language,
+    stargazers_count: options.stars || 0,
+    forks_count: options.forks || 0,
+    pushed_at: new Date(Date.now() - (options.days || 5) * DAY).toISOString(),
+    html_url: "https://github.com/shahadalzahrani3/" + name
+  };
+}
+
+const CORS = { "access-control-allow-origin": "*", "content-type": "application/json" };
+
+// Open the site in a fresh browser context.
+//   repos:    list returned by the mocked GitHub API
+//   handler:  (request, callNumber) => ... to control the API answer yourself
+//   init:     function run before the page's own scripts (stubs, saved data)
+//   scroll:   scroll to the GitHub section and wait for the data to arrive
+async function openSite(browser, url, options = {}) {
+  const {
+    repos = [], handler = null, init = null, scroll = false,
+    width = 1100, height = 900, mobile = false, dark = false
+  } = options;
+
+  const ctx = await browser.createBrowserContext();
+  const page = await ctx.newPage();
+
+  await page.setViewport({ width, height, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+
+  page.errors = watchErrors(page);
+  page.apiCalls = 0;
+
+  if (init) {
+    await page.evaluateOnNewDocument(init);
+  }
+
+  await page.setRequestInterception(true);
+  page.on("request", (req) => {
+    const target = req.url();
+
+    if (target.startsWith("https://api.github.com/")) {
+      page.apiCalls++;
+      if (handler) return handler(req, page.apiCalls);
+      return req.respond({ status: 200, headers: CORS, body: JSON.stringify(repos) });
+    }
+
+    if (target.startsWith(url)) return req.continue();
+    return req.abort(); // nothing else may leave the machine
+  });
+
+  await page.goto(url, { waitUntil: "load" });
+
+  if (scroll) {
+    await page.evaluate(() => document.querySelector("#github").scrollIntoView());
+    await page.waitForFunction(
+      () => document.querySelector("#repoList").getAttribute("aria-busy") === "false",
+      { timeout: 5000 }
+    );
+    await settleScroll(page);
+  }
+
+  return { ctx, page };
+}
+
+// The page scrolls smoothly: wait until it has stopped moving
+async function settleScroll(page) {
+  let last = -1;
+  for (let i = 0; i < 40; i++) {
+    const now = await page.evaluate(() => Math.round(window.scrollY));
+    if (now === last) return;
+    last = now;
+    await sleep(100);
+  }
+}
+
+// WCAG contrast ratio between two "rgb(r, g, b)" strings
+function contrast(a, b) {
+  const lum = (css) => {
+    const [r, g, bl] = css.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+module.exports = {
+  startServer, launch, watchErrors, makeRunner, assert, sleep, shot, ROOT,
+  repo, openSite, settleScroll, contrast, CORS
+};

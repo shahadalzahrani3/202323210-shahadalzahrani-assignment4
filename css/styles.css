@@ -1313,6 +1313,14 @@ footer .link-btn {
     --shadow-hover: transparent;
   }
 
+  /* No fading between colours: paper gets the final colours at once */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
   body {
     background: #fff;
     color: #000;
@@ -1386,12 +1394,6 @@ footer .link-btn {
 
   .skill-list li {
     border: 1pt solid #800020;
-  }
-
-  main a[href^="http"]::after {
-    content: " (" attr(href) ")";
-    font-size: 9pt;
-    color: #444;
   }
 
   footer {

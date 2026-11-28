@@ -2,7 +2,7 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 
-const files = ["state", "projects", "api", "contact", "responsive", "layout-shift"].map((n) => n + ".test.js");
+const files = ["state", "projects", "api", "contact", "palette", "overview", "resilience", "quality", "responsive", "layout-shift"].map((n) => n + ".test.js");
 let failed = 0;
 
 for (const file of files) {
