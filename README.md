@@ -193,12 +193,31 @@ See `docs/technical-documentation.md` for the full test list and the manual chec
 | Static project cards | No external data | Live GitHub API data with error handling |
 | Original images | Original images | WebP images (97% smaller), Lighthouse 100/100/100/100 |
 
-## AI Usage
+## 9. AI Usage Log
 
-ChatGPT and Claude assisted with Assignment 3: planning the features against the rubric,
-writing and testing the code, and drafting the documentation.
-Assignment 2 used ChatGPT. See `docs/ai-usage-report.md` for the full report.
+| ID | Tool (model) | Date | Purpose | Files affected | What you changed and how you verified it |
+|---|---|---|---|---|---|
+| C01 | Claude (Claude Sonnet 5.5) | 2026-11-28 | One conversation covering: (1) starting Assignment 4 from my Assignment 3 portfolio; (2) Quick Menu, GitHub overview, offline banner and print layout; (3) 404 page and link-preview image; (4) automated tests; (5) fixing project images and search box alignment; (6) running Lighthouse, ESLint and html-validate; (7) presentation script; (8) writing this report | `index.html`, `404.html`, `css/styles.css`, `js/script.js`, `assets/images/social-preview.png`, `docs/ai-usage-report.md`, `docs/technical-documentation.md` | Kept my Assignment 3 site as the base. Reviewed each change before committing. Verified: 144 automated tests passed, Lighthouse 100 in all four categories on 3 runs, ESLint no findings, html-validate run, screenshots compared, and the site tested in the browser on phone and tablet sizes. Figures in this report were checked against the real test and tool results. |
+| A01 | Claude (Claude Sonnet 5.5) | 2026-11-28 | Automated browser tests (63 new, 144 in total) | Test files (not submitted) | Ran the tests and checked they passed; the 2 tests for the image fix failed on the old CSS and passed on the new CSS. I kept the tests out of the submitted repository. |
+| A02 | Claude (Claude Sonnet 5.5) | 2026-11-28 | Presentation script | Script (not submitted) | Checked statements against the real files and tool results and corrected wrong ones (for example "one-page résumé" became "a clean print layout"). I used it only to prepare my own talk. |
+| A03 | Claude (Claude Sonnet 5.5) | 2026-11-28 | Automatically recorded backup demo video and its recorder script | `presentation/demo-video.mp4`, `presentation/record-demo.js` (later removed) | A captioned walkthrough with no voice, made by a script as a backup in case my live demo failed. It is not my presentation; these files were removed from the repository in a cleanup commit on Nov 28. |
+| C02 | ChatGPT | 2026-11-28 | One conversation covering: (1) a first set of slides and speaker notes from the brief; (2) combining and simplifying the presentation script; (3) how to record the screen and switch the network off in Microsoft Edge; (4) explaining GitHub stars | None (presentation preparation only) | I did not use the slides because Dr. Khadijah said slides are not required. I combined the scripts and recorded the presentation video myself on Nov 28, 2026, following those steps. No code was involved. |
+| A04 | ChatGPT | 2026-11-28 | Slides and speaker notes | None (not submitted) | Not used, because slides were not required. |
+| C03 | Claude (Claude Opus 5.5) | 2026-12-13 | Shorten my recorded presentation video and help with my regrade request | `assignment4-presentation.mp4` | Claude removed long pauses and sped the video up slightly (1.22×) to bring my 11:08 recording to 7:51. No new content was added and none of my speech was removed. I watched the shortened video to check it. My original recording from Nov 28 is kept unchanged as evidence. |
 
+## 10. Conclusion
+
+In this final assignment I extended my Assignment 3 portfolio into a complete, tested personal web application. Claude wrote the new features (the Quick Menu, the GitHub overview, the offline banner, the print layout and the 404 page), the automated tests and the first drafts of the documentation. I decided the scope: I kept the work to the website and my presentation, left out the slides, and set my name as the author of the commits. I recorded my presentation video myself, and later used Claude to shorten it by removing pauses. 
+
+The work was checked with 144 automated tests, Lighthouse (100 in all four categories), ESLint and html-validate. Its main limits are that it was tested only in Chrome, the GitHub overview was checked with mock data, and the contact form is still in demo mode. The next steps for the project are to test in Safari and Firefox, check my real repositories on the published site, and connect a real form service.
+
+## 11. Declaration
+
+I declare that this report and the attached evidence document all of my AI use in this assignment, with complete and unedited conversations, and that I understand and can explain all the code I submitted. I understand that undeclared AI use or a false declaration will be treated as plagiarism according to KFUPM regulations.
+
+**Name:** Shahad Alzahrani  
+**Student ID:** 202323210  
+**Date:** 2026-12-14
 ## Known Limitations
 
 - The contact form is in demo mode until a form service URL is added.
